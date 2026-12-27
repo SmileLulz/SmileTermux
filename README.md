@@ -38,6 +38,7 @@ Install:
   - Asks you to select a package mirror.
   - Updates the mirror and packages.
   - Installs and sets the default shell (configurable in `config/shell.txt`, `fish` by default).
+  - Configures APT UI.
   - Ask you to allow and set up the storage permission.
   - Creates a custom local binary directory, intended for external binaries (`~/.local/bin/bin`, already added in `PATH`).
 - **Packages:**
@@ -65,6 +66,8 @@ Install:
 
 ### Environment variables
 
+- `XDG_CONFIG_HOME` = `$HOME/.config`
+- `XDG_DATA_HOME` = `$HOME/.local/share`
 - `EDITOR` = `micro`
 - `VISUAL` = `$EDITOR`
 

@@ -62,6 +62,50 @@ echo "Selected shell: $SELECTED_SHELL"
 echo "Shell configuration validated."
 
 # ==========================================
+# APT UI configuration
+# ==========================================
+
+APT_UI_SOURCE="$REPO_DIR/config/apt/99smile-termux-ui.conf"
+APT_UI_DIR="$PREFIX/etc/apt/apt.conf.d"
+APT_UI_DEST="$APT_UI_DIR/99smile-termux-ui.conf"
+
+[[ -f "$APT_UI_SOURCE" && ! -L "$APT_UI_SOURCE" ]] || {
+    echo "Error: APT UI configuration not found." >&2
+    exit 1
+}
+
+mkdir -p "$APT_UI_DIR"
+
+if [[ -L "$APT_UI_DEST" ]]; then
+    echo "Error: APT UI configuration destination is a symlink." >&2
+    exit 1
+elif [[ -e "$APT_UI_DEST" && ! -f "$APT_UI_DEST" ]]; then
+    echo "Error: Invalid APT UI configuration destination." >&2
+    exit 1
+elif [[ -f "$APT_UI_DEST" ]] && cmp -s "$APT_UI_SOURCE" "$APT_UI_DEST"; then
+    echo "APT UI configuration is already up to date."
+else
+    if [[ -e "$APT_UI_DEST" ]]; then
+        printf 'Replace existing APT UI configuration? [y/N] ' > /dev/tty
+
+        answer=""
+        if [[ -r /dev/tty ]]; then
+            IFS= read -r answer < /dev/tty || true
+        fi
+
+        if [[ ! "$answer" =~ ^[Yy]$ ]]; then
+            echo "Keeping existing APT UI configuration."
+        else
+            install -m 644 "$APT_UI_SOURCE" "$APT_UI_DEST"
+            echo "APT UI configuration updated."
+        fi
+    else
+        install -m 644 "$APT_UI_SOURCE" "$APT_UI_DEST"
+        echo "APT UI configuration installed."
+    fi
+fi
+
+# ==========================================
 # Setup package mirrors
 # ==========================================
 
