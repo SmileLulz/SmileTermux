@@ -1,11 +1,83 @@
-# termux-setup
+# [>_] smile-termux
 
-A modular Termux environment setup and dotfiles manager.
+A clean and modular setup for building your Termux environment with your preferred shell, tools, fonts, and configurations.
+Designed to be minimal, reproducible, and easy to customize.
 
-## Structure
+## 🔸 Structure
 
 - `config/` - Installation and backup configuration.
 - `modules/` - Setup modules and installation scripts.
-- `home/` - Managed home-directory configurations.
+- `home/` - Home-directory configurations and dotfiles.
 - `install.sh` - Main installation entry point.
-- `backup.sh` - Backup managed configurations into the repository.
+
+## 🔸 Installation
+
+It is **highly recommended** to install in a fresh Termux installation.
+
+Clone the repository and enter it:
+
+```bash
+# clone
+git clone https://github.com/SmileLulz/smile-termux.git
+
+# enter the directory
+cd smile-termux
+```
+
+Install:
+
+```bash
+./install.sh
+```
+
+> During system update, Termux may ask you to override some config files. In that case, if you're running the installer on fresh Termux installation or you didn't edit those files manually to your liking - just say yes (`Y` or `y`) to all.
+
+## 🔸 What does it do?
+
+- **System setup:**
+  - Asks you to select a package mirror.
+  - Updates the mirror and packages.
+  - Installs and sets the default shell (configurable in `config/shell.txt`, `fish` by default).
+  - Ask you to allow and set up the storage permission.
+  - Creates a custom local binary directory, intended for external binaries (`~/.local/bin/bin`, already added in `PATH`).
+- **Packages:**
+  - Install packages listed/configured in `config/packages.txt` (**essential** packages must remain, you add more, but don't remove any).
+- **Home directory files (aka dotfiles / config files):**
+  - Deploys all files from `home/` to Termux's `$HOME`. Asks for overrides if there are any conflicts (it is recommended to say yes (`y`) to all, but you should also review by yourself; obviously).
+- **Fish shell plugins:**
+  - Installs `fisher` and `pure` plugin for `fish` shell.
+- **External assets:**
+  - There are no external assets configured to download or install yet.
+- **Font**
+  - Installs font configured in `config/font.txt`.
+- **External binaries:**
+  - Installs external binaries in `~/.local/bin/bin` (already added in `PATH`):
+    - `runstash` - An easy to use script runner (https://github.com/SmileLulz/runstash).
+
+### Shell aliases and functions
+
+- `upg` = `pkg update && pkg upgrade`
+- `ls` = `ls -la`
+- `ee` = `micro` (text editor)
+- `r` = `runstash`
+- `mkcd` = Create directory and enter it
+- `e` = Open a text file in an external Android text editor
+
+### Environment variables
+
+- `EDITOR` = `micro`
+- `VISUAL` = `$EDITOR`
+
+### `PATH` directories
+
+- `~/.local/bin/` - Common bin directory
+- `~/.local/bin/bin` - Custom bin directory intended for external binaries
+- `~/.local/bin/lib` - Custom bin directory intended for custom executable libraries
+
+### System information and greeter
+
+System information are provided by `fastfetch`, and the greeter is a custom script placed in `~/.local/bin/lib` called `fastfetch-box`.
+
+## 🔸 License
+
+[GNU General Public License v3.0 only](LICENSE).
