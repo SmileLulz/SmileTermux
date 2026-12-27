@@ -11,7 +11,6 @@ set -Eeuo pipefail
 
 MODULE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_DIR="${DOTFILES_REPO_DIR:-$(cd -- "$MODULE_DIR/.." && pwd -P)}"
-
 SHELL_CONFIG="$REPO_DIR/config/shell.txt"
 
 # ==========================================

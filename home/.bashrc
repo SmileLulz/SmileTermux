@@ -21,6 +21,7 @@ export PATH="$HOME/.local/bin:$HOME/.local/bin/bin:$HOME/.local/bin/lib:$PATH"
 alias upg="pkg update && pkg upgrade"
 alias ls="ls -la"
 alias ee="micro"
+alias r="runstash"
 
 # ==========================================
 # Functions
