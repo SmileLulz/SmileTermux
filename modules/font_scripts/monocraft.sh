@@ -18,7 +18,17 @@ source "$MODULE_DIR/lib/github.sh"
 
 REPO="https://github.com/IdreesInc/Monocraft"
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+FONT_STAGE=""
+
+cleanup() {
+    rm -rf -- "$TMP"
+
+    if [[ -n "$FONT_STAGE" ]]; then
+        rm -f -- "$FONT_STAGE"
+    fi
+}
+
+trap cleanup EXIT
 
 # ==========================================
 # Detect latest release
@@ -31,7 +41,7 @@ TAG="$(github_curl -fsSIL \
     sed -E 's#^.*/tag/([^/?]+).*#\1#')"
 
 [[ "$TAG" =~ ^[a-zA-Z0-9._-]+$ ]] || {
-    echo "Error: Could not detect Monocraft release."
+    echo "Error: Could not detect Monocraft release." >&2
     exit 1
 }
 
@@ -47,14 +57,14 @@ github_curl -fsSL \
 # Extract font
 # ==========================================
 
-mkdir "$TMP/extracted"
+mkdir -p "$TMP/extracted"
 unzip -q "$TMP/font.zip" -d "$TMP/extracted"
 
 FONT="$(find "$TMP/extracted" -type f \
     -name 'Monocraft.ttf' -print -quit)"
 
 [[ -s "$FONT" ]] || {
-    echo "Error: Monocraft.ttf not found."
+    echo "Error: Monocraft.ttf not found." >&2
     exit 1
 }
 
@@ -62,23 +72,22 @@ FONT="$(find "$TMP/extracted" -type f \
 # Install font
 # ==========================================
 
-mkdir -p "$HOME/.termux"
+FONT_DIR="$HOME/.termux"
+FONT_DEST="$FONT_DIR/font.ttf"
 
-FONT_DEST="$HOME/.termux/font.ttf"
+mkdir -p -- "$FONT_DIR"
+
+if [[ -L "$FONT_DEST" || ( -e "$FONT_DEST" && ! -f "$FONT_DEST" ) ]]; then
+    echo "Error: Invalid font destination: $FONT_DEST" >&2
+    exit 1
+fi
+
+FONT_STAGE="$(mktemp "$FONT_DIR/.font.ttf.XXXXXX")"
+
+install -m 644 -- "$FONT" "$FONT_STAGE"
+mv -fT -- "$FONT_STAGE" "$FONT_DEST"
+
 FONT_STAGE=""
-
-cleanup() {
-    rm -rf -- "$TMP"
-
-    if [[ -n "$FONT_STAGE" ]]; then
-        rm -f -- "$FONT_STAGE"
-    fi
-}
-
-trap cleanup EXIT
-
-install -m 644 "$FONT" "$FONT_STAGE"
-mv -f -- "$FONT_STAGE" "$FONT_DEST"
 
 termux-reload-settings
 

@@ -18,7 +18,17 @@ source "$MODULE_DIR/lib/github.sh"
 
 REPO="https://github.com/ryanoasis/nerd-fonts"
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+FONT_STAGE=""
+
+cleanup() {
+    rm -rf -- "$TMP"
+
+    if [[ -n "$FONT_STAGE" ]]; then
+        rm -f -- "$FONT_STAGE"
+    fi
+}
+
+trap cleanup EXIT
 
 # ==========================================
 # Download font
@@ -36,8 +46,10 @@ tar -xJOf "$TMP/font.tar.xz" \
     JetBrainsMonoNerdFont-Regular.ttf \
     > "$TMP/font.ttf"
 
-[[ -s "$TMP/font.ttf" ]] || {
-    echo "Error: Font extraction failed."
+FONT="$TMP/font.ttf"
+
+[[ -s "$FONT" ]] || {
+    echo "Error: Font extraction failed." >&2
     exit 1
 }
 
@@ -45,23 +57,22 @@ tar -xJOf "$TMP/font.tar.xz" \
 # Install font
 # ==========================================
 
-mkdir -p "$HOME/.termux"
+FONT_DIR="$HOME/.termux"
+FONT_DEST="$FONT_DIR/font.ttf"
 
-FONT_DEST="$HOME/.termux/font.ttf"
+mkdir -p -- "$FONT_DIR"
+
+if [[ -L "$FONT_DEST" || ( -e "$FONT_DEST" && ! -f "$FONT_DEST" ) ]]; then
+    echo "Error: Invalid font destination: $FONT_DEST" >&2
+    exit 1
+fi
+
+FONT_STAGE="$(mktemp "$FONT_DIR/.font.ttf.XXXXXX")"
+
+install -m 644 -- "$FONT" "$FONT_STAGE"
+mv -fT -- "$FONT_STAGE" "$FONT_DEST"
+
 FONT_STAGE=""
-
-cleanup() {
-    rm -rf -- "$TMP"
-
-    if [[ -n "$FONT_STAGE" ]]; then
-        rm -f -- "$FONT_STAGE"
-    fi
-}
-
-trap cleanup EXIT
-
-install -m 644 "$FONT" "$FONT_STAGE"
-mv -f -- "$FONT_STAGE" "$FONT_DEST"
 
 termux-reload-settings
 
