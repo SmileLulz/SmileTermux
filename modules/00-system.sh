@@ -1,0 +1,135 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 SmileLulz
+
+set -Eeuo pipefail
+
+# ==========================================
+# Repository configuration
+# ==========================================
+
+MODULE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO_DIR="${DOTFILES_REPO_DIR:-$(cd -- "$MODULE_DIR/.." && pwd -P)}"
+
+SHELL_CONFIG="$REPO_DIR/config/shell.txt"
+
+# ==========================================
+# Termux verification
+# ==========================================
+
+if ! command -v pkg >/dev/null 2>&1; then
+    echo "Error: This installer must run inside Termux." >&2
+    exit 1
+fi
+
+# ==========================================
+# Validate shell configuration
+# ==========================================
+
+[[ -f "$SHELL_CONFIG" ]] || {
+    echo "Error: config/shell.txt not found." >&2
+    exit 1
+}
+
+mapfile -t shells < <(
+    sed \
+        -e 's/\r$//' \
+        -e 's/[[:space:]]*#.*$//' \
+        -e 's/^[[:space:]]*//' \
+        -e 's/[[:space:]]*$//' \
+        -e '/^$/d' \
+        "$SHELL_CONFIG"
+)
+
+if (( ${#shells[@]} != 1 )); then
+    echo "Error: Select exactly one shell in config/shell.txt." >&2
+    exit 1
+fi
+
+SELECTED_SHELL="${shells[0]}"
+
+case "$SELECTED_SHELL" in
+    bash|fish|zsh)
+        ;;
+    *)
+        echo "Error: Unsupported shell: $SELECTED_SHELL" >&2
+        echo "Available shells: bash, fish, zsh" >&2
+        exit 1
+        ;;
+esac
+
+echo "Selected shell: $SELECTED_SHELL"
+echo "Shell configuration validated."
+
+# ==========================================
+# Setup package mirrors
+# ==========================================
+
+echo
+echo "Configuring package mirrors..."
+termux-change-repo
+
+# ==========================================
+# System update
+# ==========================================
+
+echo
+echo "Updating package repositories..."
+pkg update
+
+echo
+echo "Upgrading installed packages..."
+pkg upgrade -y
+
+# ==========================================
+# Install selected shell
+# ==========================================
+
+echo
+echo "Installing selected shell: $SELECTED_SHELL"
+pkg install -y "$SELECTED_SHELL"
+
+command -v "$SELECTED_SHELL" >/dev/null 2>&1 || {
+    echo "Error: Shell installation failed: $SELECTED_SHELL" >&2
+    exit 1
+}
+
+# ==========================================
+# Set default shell
+# ==========================================
+
+echo
+echo "Setting default shell..."
+
+chsh -s "$SELECTED_SHELL"
+
+echo "Default shell set to $SELECTED_SHELL."
+
+# ==========================================
+# Storage setup
+# ==========================================
+
+echo
+echo "Setting up storage permission..."
+termux-setup-storage
+
+echo "Storage permission setup completed!"
+
+# ==========================================
+# Local binary directory setup
+# ==========================================
+
+echo
+echo "Creating local binary directory..."
+
+mkdir -p "$HOME/.local/bin/bin"
+
+echo "Local binary directory created!"
+
+# ==========================================
+# Completion
+# ==========================================
+
+echo
+echo "System setup completed!"

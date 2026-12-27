@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 SmileLulz
+
+# Essentials
+git
+curl
+wget
+tar
+unzip
+xz-utils
+coreutils
+termux-tools
+
+# Utilities
+openssh
+micro
+jq
+
+# System information
+fastfetch

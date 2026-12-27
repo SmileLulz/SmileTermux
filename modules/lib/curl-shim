@@ -1,0 +1,20 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 SmileLulz
+
+set -Eeuo pipefail
+
+# ==========================================
+# Load GitHub helper
+# ==========================================
+
+: "${GITHUB_HELPER:?GITHUB_HELPER is required}"
+
+source "$GITHUB_HELPER"
+
+# ==========================================
+# Execute intercepted curl
+# ==========================================
+
+github_curl_multi "$@"
