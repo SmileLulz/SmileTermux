@@ -30,6 +30,6 @@ fi
 
 echo "Installing ${#packages[@]} packages..."
 
-pkg install -y "${packages[@]}"
+pkg install -y --no-install-recommends "${packages[@]}"
 
 echo "Package installation completed!"

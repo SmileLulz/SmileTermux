@@ -33,7 +33,7 @@ export VISUAL="$EDITOR"
 # PATH
 # ==========================================
 
-export PATH="$HOME/.local/bin:$HOME/.local/bin/bin:$HOME/.local/bin/lib:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.local/lib:$PATH"
 
 # ==========================================
 # Aliases
@@ -61,8 +61,8 @@ mkcd() {
 # Startup greeting
 # ==========================================
 
-if [[ $- == *i* ]] && [[ -f "$HOME/.local/bin/lib/fastfetch-box" ]]; then
-    env FASTFETCH_BOX_SHELL=bash bash "$HOME/.local/bin/lib/fastfetch-box"
+if [[ $- == *i* ]] && [[ -f "$HOME/.local/lib/fastfetch-box" ]]; then
+    env FASTFETCH_BOX_SHELL=bash bash "$HOME/.local/lib/fastfetch-box"
 fi
 
 # ==========================================

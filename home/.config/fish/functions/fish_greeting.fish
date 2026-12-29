@@ -6,7 +6,7 @@
 # ==========================================
 
 function fish_greeting --description "Display responsive system information"
-    set -l renderer "$HOME/.local/bin/lib/fastfetch-box"
+    set -l renderer "$HOME/.local/lib/fastfetch-box"
 
     if test -f "$renderer"
         env FASTFETCH_BOX_SHELL=fish bash "$renderer"

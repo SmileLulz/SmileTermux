@@ -14,6 +14,13 @@ Designed to be minimal, reproducible, and easy to customize.
 
 It is **highly recommended** to install in a fresh Termux installation.
 
+Install requirements:
+
+```bash
+pkg update && pkg upgrade
+pkg --no-install-recommends git
+```
+
 Clone the repository and enter it:
 
 ```bash
@@ -38,9 +45,10 @@ Install:
   - Asks you to select a package mirror.
   - Updates the mirror and packages.
   - Installs and sets the default shell (configurable in `config/shell.txt`, `fish` by default).
+  - Sets `--no-install-recommends` by default in apt/pkg.
   - Configures APT UI.
   - Ask you to allow and set up the storage permission.
-  - Creates a custom local binary directory, intended for external binaries (`~/.local/bin/bin`, already added in `PATH`).
+  - Creates common local directories for user-installed binaries and libraries (also added in `PATH`).
 - **Packages:**
   - Install packages listed/configured in `config/packages.txt` (**essential** packages must remain, you add more, but don't remove any).
 - **Home directory files (aka dotfiles / config files):**
@@ -52,7 +60,7 @@ Install:
 - **Font**
   - Installs font configured in `config/font.txt`.
 - **External binaries:**
-  - Installs external binaries in `~/.local/bin/bin` (already added in `PATH`):
+  - Installs external binaries in `~/.local/bin` (available in `PATH`):
     - `runstash` - An easy to use script runner (https://github.com/SmileLulz/runstash).
 
 ### Shell aliases and functions
@@ -76,13 +84,12 @@ Install:
 
 ### `PATH` directories
 
-- `~/.local/bin/` - Common bin directory
-- `~/.local/bin/bin` - Custom bin directory intended for external binaries
-- `~/.local/bin/lib` - Custom bin directory intended for custom executable libraries
+- `~/.local/bin/` - Common local bin directory
+- `~/.local/lib` - Common local lib directory
 
 ### System information and greeter
 
-System information are provided by `fastfetch`, and the greeter is a custom script placed in `~/.local/bin/lib` called `fastfetch-box`.
+System information are provided by `fastfetch`, and the greeter is a custom script placed in `~/.local/lib` called `fastfetch-box`.
 
 ## 🔸 License
 

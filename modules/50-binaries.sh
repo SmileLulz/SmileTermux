@@ -101,7 +101,7 @@ install_github_binary() {
     # Install binary
     # --------------------------------------
 
-    DEST_DIR="$HOME/.local/bin/bin"
+    DEST_DIR="$HOME/.local/bin"
     DEST="$DEST_DIR/$binary_name"
 
     [[ "$binary_name" =~ ^[a-zA-Z0-9._-]+$ ]] || {

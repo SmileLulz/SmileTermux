@@ -7,5 +7,4 @@
 
 fish_add_path --prepend --move \
     $HOME/.local/bin \
-    $HOME/.local/bin/bin \
-    $HOME/.local/bin/lib
+    $HOME/.local/lib

@@ -62,6 +62,22 @@ echo "Selected shell: $SELECTED_SHELL"
 echo "Shell configuration validated."
 
 # ==========================================
+# APT configuration
+# ==========================================
+
+echo "Configuring APT defaults..."
+
+APT_CONFIG_DIR="$PREFIX/etc/apt/apt.conf.d"
+
+mkdir -p "$APT_CONFIG_DIR"
+
+cat > "$APT_CONFIG_DIR/99no-recommends" <<'EOF'
+APT::Install-Recommends "false";
+EOF
+
+echo "APT recommendations disabled by default!"
+
+# ==========================================
 # APT UI configuration
 # ==========================================
 
@@ -131,7 +147,7 @@ pkg upgrade -y
 
 echo
 echo "Installing selected shell: $SELECTED_SHELL"
-pkg install -y "$SELECTED_SHELL"
+pkg install -y --no-install-recommends "$SELECTED_SHELL"
 
 command -v "$SELECTED_SHELL" >/dev/null 2>&1 || {
     echo "Error: Shell installation failed: $SELECTED_SHELL" >&2
@@ -160,13 +176,15 @@ termux-setup-storage
 echo "Storage permission setup completed!"
 
 # ==========================================
-# Local binary directory setup
+# Local directories setup
 # ==========================================
 
 echo
-echo "Creating local binary directory..."
+echo "Creating local directories..."
 
-mkdir -p "$HOME/.local/bin/bin"
+mkdir -p \
+    "$HOME/.local/bin" \
+    "$HOME/.local/lib"
 
 echo "Local binary directory created!"
 
