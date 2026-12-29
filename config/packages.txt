@@ -7,14 +7,17 @@ curl
 wget
 tar
 unzip
+jq
 xz-utils
 coreutils
 termux-tools
 
+# System information
+fastfetch
+
+# Termux API (requires Termux:API app installed)
+termux-api
+
 # Utilities
 openssh
 micro
-jq
-
-# System information
-fastfetch

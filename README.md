@@ -59,15 +59,18 @@ Install:
 
 - `upg` = `pkg update && pkg upgrade`
 - `ls` = `ls -la`
-- `ee` = `micro` (text editor)
+- `e` = `micro` (text editor)
 - `r` = `runstash`
 - `mkcd` = Create directory and enter it
-- `e` = Open a text file in an external Android text editor
 
 ### Environment variables
 
 - `XDG_CONFIG_HOME` = `$HOME/.config`
 - `XDG_DATA_HOME` = `$HOME/.local/share`
+- `XDG_STATE_HOME` = `$HOME/.local/state`
+- `XDG_CACHE_HOME` = `$HOME/.cache`
+- `XDG_CONFIG_DIRS` = `$PREFIX/etc/xdg`
+- `XDG_DATA_DIRS` = `$PREFIX/share`
 - `EDITOR` = `micro`
 - `VISUAL` = `$EDITOR`
 

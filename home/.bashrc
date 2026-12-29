@@ -2,11 +2,30 @@
 # Copyright (C) 2026 SmileLulz
 
 # ==========================================
+# XDG Base Directories
+# ==========================================
+
+# User directories
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+
+# Termux system directories
+export XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS:-$PREFIX/etc/xdg}"
+export XDG_DATA_DIRS="${XDG_DATA_DIRS:-$PREFIX/share}"
+
+# Create user directories
+mkdir -p -- \
+    "$XDG_CONFIG_HOME" \
+    "$XDG_DATA_HOME" \
+    "$XDG_STATE_HOME" \
+    "$XDG_CACHE_HOME"
+
+# ==========================================
 # Environment
 # ==========================================
 
-export XDG_CONFIG_HOME="$HOME/.config"
-export XDG_DATA_HOME="$HOME/.local/share"
 export EDITOR="micro"
 export VISUAL="$EDITOR"
 
@@ -22,7 +41,7 @@ export PATH="$HOME/.local/bin:$HOME/.local/bin/bin:$HOME/.local/bin/lib:$PATH"
 
 alias upg="pkg update && pkg upgrade"
 alias ls="ls -la"
-alias ee="micro"
+alias e="micro"
 alias r="runstash"
 
 # ==========================================
@@ -36,20 +55,6 @@ mkcd() {
     fi
 
     mkdir -p -- "$1" && cd -- "$1"
-}
-
-e() {
-    if [ "$#" -ne 1 ]; then
-        echo "Usage: e <file>"
-        return 1
-    fi
-
-    if [ ! -f "$1" ]; then
-        echo "Error: File does not exist."
-        return 1
-    fi
-
-    termux-share -a edit -c text/plain "$1"
 }
 
 # ==========================================
