@@ -71,7 +71,7 @@ Install:
 - `ll` = Detailed eza listing
 - `lt` = Tree listing
 - `e` = `micro` (text editor)
-- `r` = `runstash`
+- `r` = `runstash` (script runner)
 - `mkcd` = Create directory and enter it
 
 ### Environment variables
