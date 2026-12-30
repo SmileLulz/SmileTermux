@@ -54,6 +54,7 @@ Modules:
     fish-plugins      Install/update Fisher and configured Fish plugins
     external-assets   Install external assets
     font              Install configured font
+    theme             Apply configured theme
     binaries          Install custom binaries
 
 Options:
@@ -89,6 +90,7 @@ case "$ACTION" in
             "21-fish-plugins.sh"
             "30-external-assets.sh"
             "40-fonts.sh"
+            "41-theme.sh"
             "50-binaries.sh"
         )
         ;;

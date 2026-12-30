@@ -2,14 +2,13 @@
 # Copyright (C) 2026 SmileLulz
 
 # ==========================================
-# Ashen Pastel — Pure Prompt
+# Theme configuration
 # ==========================================
 
-# Primary accent
-set -g pure_color_primary '#E9828D'
+set -l theme_file "$HOME/.config/smile-termux/theme/pure.fish"
 
-# Prompt symbol
-set -g pure_color_success '#E9828D'
+if test -r "$theme_file"
+    source "$theme_file"
+end
 
-# Error state
-set -g pure_color_danger '#F4959E'
+set -e theme_file

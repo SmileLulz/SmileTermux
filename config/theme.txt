@@ -2,15 +2,24 @@
 # Copyright (C) 2026 SmileLulz
 
 # ==========================================
-# Ashen Pastel
+# Theme
 # ==========================================
 
+theme_name=Ashen Pastel
+theme_id=ashen-pastel
+
+# ==========================================
 # Base
+# ==========================================
+
 background=#161719
 foreground=#EEE9E3
 cursor=#EEE9E3
 
-# Normal colors
+# ==========================================
+# ANSI palette
+# ==========================================
+
 color0=#161719
 color1=#E9828D
 color2=#B4CA94
@@ -20,7 +29,6 @@ color5=#C997D2
 color6=#85C9C3
 color7=#DED8D1
 
-# Bright colors
 color8=#77777B
 color9=#F4959E
 color10=#C8DDA2
@@ -29,3 +37,16 @@ color12=#A2C8E4
 color13=#D8A9E0
 color14=#9ADAD2
 color15=#F8F3EC
+
+# ==========================================
+# Shared UI colors
+# ==========================================
+
+muted=#85858A
+muted_bright=#A5A0A0
+
+surface1=#1D1E21
+surface2=#292A2E
+surface3=#333439
+
+selection=#414247

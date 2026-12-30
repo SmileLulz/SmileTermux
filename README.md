@@ -5,7 +5,7 @@ Designed to be minimal, reproducible, and easy to customize.
 
 ## 🔸 Structure
 
-- `config/` - Installation and backup configuration.
+- `config/` - Installation configuration.
 - `modules/` - Setup modules and installation scripts.
 - `home/` - Home-directory configurations and dotfiles.
 - `install.sh` - Main installation entry point.
@@ -54,8 +54,11 @@ Install:
   - Installs `fisher` and `pure` plugin for `fish` shell.
 - **External assets:**
   - There are no external assets configured to download or install yet.
-- **Font**
+- **Font:**
   - Installs font configured in `config/font.txt`.
+- **Theme:**
+  - Applies the palette configured in `config/theme.txt`.
+  - Generates application-specific configurations for Termux, Fish/Pure, Micro, and Fastfetch (fastfetch-box).
 - **External binaries:**
   - Installs external binaries in `~/.local/bin` (available in `PATH`):
     - `runstash` - An easy to use script runner (https://github.com/SmileLulz/runstash).

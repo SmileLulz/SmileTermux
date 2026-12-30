@@ -67,7 +67,7 @@ if (( CONTENT_WIDTH < 4 )); then
 fi
 
 # ==========================================
-# Colors - Ashen Pastel
+# Theme colors
 # ==========================================
 
 RESET=""
@@ -75,16 +75,13 @@ BORDER=""
 ACCENT=""
 LABEL_COLOR=""
 
-if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
-    RESET=$'\033[0m'
+THEME_FILE="$HOME/.config/smile-termux/theme/fastfetch.sh"
 
-    # Bright Dusty Rose
-    BORDER=$'\033[1;31m'
-    LABEL_COLOR=$'\033[1;31m'
-
-    # Dusty Rose
-    ACCENT=$'\033[31m'
+if [[ -r "$THEME_FILE" ]]; then
+    source "$THEME_FILE"
 fi
+
+unset THEME_FILE
 
 # ==========================================
 # Fastfetch data
