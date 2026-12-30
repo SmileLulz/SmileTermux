@@ -87,7 +87,7 @@ Install:
 
 ### `PATH` directories
 
-- `~/.local/bin/` - Common local bin directory
+- `~/.local/bin` - Common local bin directory
 - `~/.local/lib` - Common local lib directory
 
 ### System information and greeter
