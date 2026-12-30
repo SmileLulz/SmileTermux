@@ -11,6 +11,7 @@ jq
 xz-utils
 coreutils
 termux-tools
+eza
 
 # System information
 fastfetch

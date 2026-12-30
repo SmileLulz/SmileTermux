@@ -66,7 +66,10 @@ Install:
 ### Shell aliases and functions
 
 - `upg` = `pkg update && pkg upgrade`
-- `ls` = `ls -la`
+- `ls` = Detailed eza listing (including hidden files)
+- `la` = All files, compact listing
+- `ll` = Detailed eza listing
+- `lt` = Tree listing
 - `e` = `micro` (text editor)
 - `r` = `runstash`
 - `mkcd` = Create directory and enter it

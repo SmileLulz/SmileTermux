@@ -40,7 +40,12 @@ export PATH="$HOME/.local/bin:$HOME/.local/lib:$PATH"
 # ==========================================
 
 alias upg="pkg update && pkg upgrade"
-alias ls="ls -la"
+
+alias ls='eza -al --color=always --group-directories-first --icons=always'
+alias la='eza -a --color=always --group-directories-first --icons=always'
+alias ll='eza -l --color=always --group-directories-first --icons=always'
+alias lt='eza -aT --color=always --group-directories-first --icons=always'
+
 alias e="micro"
 alias r="runstash"
 
