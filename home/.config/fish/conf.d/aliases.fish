@@ -6,6 +6,6 @@
 # ==========================================
 
 alias upg 'pkg update && pkg upgrade'
-alias ls 'command ls -la'
+alias ls 'ls -la'
 alias e micro
 alias r runstash
