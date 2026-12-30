@@ -1,9 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 SmileLulz
+
 # ==========================================
 # Ashen Pastel
 # ==========================================
 
 # Base
-color-link default "#EEE9E3,#191A1C"
+color-link default "#EEE9E3,#161719"
 
 # Syntax
 color-link comment "#85858A"
@@ -40,26 +43,26 @@ color-link gutter-warning "#EDBC70"
 color-link gutter-error "#E9828D"
 
 # Editor UI
-color-link selection "#EEE9E3,#45464B"
-color-link cursor-line ",#202124"
-color-link current-line-number "#F8F3EC"
+color-link selection "#EEE9E3,#414247"
+color-link cursor-line ",#1D1E21"
+color-link current-line-number "#E9828D"
 color-link line-number "#77777B"
 color-link indent-char "#77777B"
-color-link color-column ",#222326"
-color-link divider "#44464B"
+color-link color-column ",#1D1E21"
+color-link divider "#414247"
 color-link scrollbar "#77777B"
 
 # Status bar
-color-link statusline "#EEE9E3,#2B2C30"
-color-link statusline.inactive "#A5A0A0,#202124"
-color-link statusline.suggestions "#EEE9E3,#35363B"
+color-link statusline "#E9828D,#292A2E"
+color-link statusline.inactive "#A5A0A0,#1D1E21"
+color-link statusline.suggestions "#EEE9E3,#333439"
 
 # Tabs
-color-link tabbar "#A5A0A0,#202124"
-color-link tabbar.active "#EEE9E3,#35363B"
+color-link tabbar "#A5A0A0,#1D1E21"
+color-link tabbar.active "#E9828D,#333439"
 
 # Search and matching
-color-link hlsearch "#191A1C,#EDBC70"
+color-link hlsearch "#161719,#EDBC70"
 color-link match-brace "bold #F4CF8A"
 color-link trailingws "#F4959E"
 color-link tab-error "#E9828D"

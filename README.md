@@ -24,10 +24,7 @@ pkg --no-install-recommends git
 Clone the repository and enter it:
 
 ```bash
-# clone
 git clone https://github.com/SmileLulz/smile-termux.git
-
-# enter the directory
 cd smile-termux
 ```
 
@@ -96,4 +93,4 @@ System information are provided by `fastfetch`, and the greeter is a custom scri
 
 ## 🔸 License
 
-[GNU General Public License v3.0 only](LICENSE).
+[GNU General Public License v3.0 only.](LICENSE).

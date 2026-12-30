@@ -23,7 +23,7 @@ get_terminal_width() {
     local columns=""
     local size rows
 
-    # Get actual terminal dimensions.
+    # Get actual terminal dimensions
     if [[ -t 1 ]] && command -v stty >/dev/null 2>&1; then
         size="$(stty size < /dev/tty 2>/dev/null || true)"
 
@@ -32,13 +32,13 @@ get_terminal_width() {
         fi
     fi
 
-    # Fallback to tput.
+    # Fallback to tput
     if [[ ! "$columns" =~ ^[0-9]+$ ]] &&
        command -v tput >/dev/null 2>&1; then
         columns="$(tput cols 2>/dev/null || true)"
     fi
 
-    # Fallback to environment.
+    # Fallback to environment
     if [[ ! "$columns" =~ ^[0-9]+$ ]]; then
         columns="${COLUMNS:-40}"
     fi
@@ -56,7 +56,7 @@ TERMINAL_WIDTH="$(get_terminal_width)"
 # CONTENT_WIDTH=$(( BOX_WIDTH - 4 ))
 # OUTER_PADDING=$(( (TERMINAL_WIDTH - BOX_WIDTH) / 2 ))
 
-# Full terminal width.
+# Full terminal width
 BOX_WIDTH="$TERMINAL_WIDTH"
 CONTENT_WIDTH=$(( BOX_WIDTH - 4 ))
 OUTER_PADDING=0
@@ -67,7 +67,7 @@ if (( CONTENT_WIDTH < 4 )); then
 fi
 
 # ==========================================
-# Colors
+# Colors - Ashen Pastel
 # ==========================================
 
 RESET=""
@@ -77,9 +77,13 @@ LABEL_COLOR=""
 
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
     RESET=$'\033[0m'
-    BORDER=$'\033[36m'
-    ACCENT=$'\033[1;36m'
-    LABEL_COLOR=$'\033[36m'
+
+    # Bright Dusty Rose
+    BORDER=$'\033[1;31m'
+    LABEL_COLOR=$'\033[1;31m'
+
+    # Dusty Rose
+    ACCENT=$'\033[31m'
 fi
 
 # ==========================================
@@ -332,6 +336,23 @@ draw_line() {
     printf ' %s│%s\n' "$BORDER" "$RESET"
 }
 
+draw_line_parts() {
+    local label="$1"
+    local value="$2"
+    local width
+    local padding
+
+    width="$(display_width "${label}${value}")"
+    padding=$(( CONTENT_WIDTH - width ))
+    (( padding < 0 )) && padding=0
+
+    printf '%*s' "$OUTER_PADDING" ''
+    printf '%s│ ' "$BORDER"
+    printf '%s%s%s%s' "$LABEL_COLOR" "$label" "$RESET" "$value"
+    printf '%*s' "$padding" ''
+    printf ' %s│%s\n' "$BORDER" "$RESET"
+}
+
 # ==========================================
 # Responsive text wrapping
 # ==========================================
@@ -339,22 +360,24 @@ draw_line() {
 draw_item() {
     local label="$1"
     local value="$2"
-
     local label_width=8
     local value_width
     local prefix
     local part
+    local first_line=true
 
     if (( CONTENT_WIDTH >= label_width + 12 )); then
         value_width=$(( CONTENT_WIDTH - label_width - 2 ))
-
         printf -v prefix '%-*s  ' "$label_width" "$label"
 
         while IFS= read -r part || [[ -n "$part" ]]; do
-            draw_line "${prefix}${part}"
-            prefix="$(printf '%*s' $((label_width + 2)) '')"
+            if [[ "$first_line" == true ]]; then
+                draw_line_parts "$prefix" "$part"
+                first_line=false
+            else
+                draw_line "${prefix//?/ }$part"
+            fi
         done < <(printf '%s\n' "$value" | fold -s -w "$value_width")
-
     else
         draw_line "$label" "$LABEL_COLOR"
 
