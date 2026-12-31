@@ -136,6 +136,11 @@ install_github_binary() {
 # ==========================================
 
 install_github_binary \
+    "SmileLulz/pkgferry" \
+    '^pkgferry-android-arm64$' \
+    "pkgferry"
+
+install_github_binary \
     "SmileLulz/runstash" \
     '^runstash-[0-9]+\.[0-9]+\.[0-9]+-android-arm64$' \
     "runstash"

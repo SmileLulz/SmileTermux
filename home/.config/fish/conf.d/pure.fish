@@ -22,7 +22,7 @@ set --global pure_enable_git true
 # Command execution duration (seconds)
 set --global pure_threshold_command_duration 5
 
-# Disable remote update checks
+# Remote update checks
 set --global pure_check_for_new_release false
 
 # Container detection
