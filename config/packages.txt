@@ -16,9 +16,6 @@ eza
 # System information
 fastfetch
 
-# Termux API (requires Termux:API app installed)
-termux-api
-
 # Utilities
 openssh
 micro

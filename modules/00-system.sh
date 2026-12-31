@@ -166,6 +166,24 @@ chsh -s "$SELECTED_SHELL"
 echo "Default shell set to $SELECTED_SHELL."
 
 # ==========================================
+# Remote access authentication
+# ==========================================
+
+if ! command -v passwd >/dev/null 2>&1; then
+    echo "Installing Termux password authentication utility..."
+    pkg install -y termux-auth
+fi
+
+if ! command -v passwd >/dev/null 2>&1; then
+    echo "Error: passwd command is unavailable." >&2
+    exit 1
+fi
+
+echo
+echo "Set a password (for any remote access authentication):"
+passwd
+
+# ==========================================
 # Storage setup
 # ==========================================
 
