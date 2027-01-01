@@ -2,6 +2,7 @@
 # Available fonts:
 # monocraft
 # jetbrains-mono-nf
+# fira-code-nf
 # ==========================================
 
-jetbrains-mono-nf
+fira-code-nf

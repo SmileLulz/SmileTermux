@@ -36,6 +36,9 @@ case "${fonts[0]}" in
     jetbrains-mono-nf)
         FONT_SCRIPT="jetbrains-mono-nf.sh"
         ;;
+    fira-code-nf)
+        FONT_SCRIPT="fira-code-nf.sh"
+        ;;
     *)
         echo "Error: Unknown font: ${fonts[0]}"
         exit 1
