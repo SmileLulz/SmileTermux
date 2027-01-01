@@ -9,7 +9,7 @@ and maintenance remain under the sole direction of its maintainer.
 
 Pull requests are not accepted.
 
-All changes, improvements and integrationsare maintained
+All changes, improvements and integrations are maintained
 directly by the project maintainer.
 
 ## Issues
