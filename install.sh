@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: MIT
 # Copyright (C) 2026 SmileLulz
 
 set -Eeuo pipefail
@@ -141,13 +141,29 @@ case "$ACTION" in
 esac
 
 # ==========================================
-# Termux verification
+# Termux / Pacman verification
 # ==========================================
 
-if ! command -v pkg >/dev/null 2>&1; then
-    echo "Error: This installer must run inside Termux." >&2
+[[ -n "${PREFIX:-}" && -r "$PREFIX/bin/termux-setup-package-manager" ]] || {
+    echo "Error: Invalid Termux environment." >&2
+    exit 1
+}
+
+if ! source "$PREFIX/bin/termux-setup-package-manager"; then
+    echo "Error: Could not detect the active package manager." >&2
     exit 1
 fi
+
+if [[ "${TERMUX_APP_PACKAGE_MANAGER:-}" != "pacman" ]]; then
+    echo "Error: SmileTermux requires the Pacman bootstrap." >&2
+    echo "Run switch-to-pacman.sh before installing SmileTermux." >&2
+    exit 1
+fi
+
+command -v pacman >/dev/null 2>&1 || {
+    echo "Error: Pacman executable is unavailable." >&2
+    exit 1
+}
 
 # ==========================================
 # Execute

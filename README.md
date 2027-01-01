@@ -1,6 +1,6 @@
 # [>_] SmileTermux
 
-A clean and modular setup for building your Termux environment with your preferred shell, tools, fonts, and configurations.
+A clean and modular setup for building your Termux environment, with `pacman` as the package manager, and your preferred shell, tools, fonts, and configurations.
 Designed to be minimal, reproducible, and easy to customize.
 
 > Status: Experimental
@@ -8,50 +8,34 @@ Designed to be minimal, reproducible, and easy to customize.
 > [!IMPORTANT]
 > I built this project for my personal use case. I am not accepting pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) for more info.
 
+## 🔸 Requirements
+
+- Termux on Android 7 or later.
+- A supported architecture.
+- Internet connection.
+
 ## 🔸 Structure
 
 - `config/` - Installation configuration.
 - `modules/` - Setup modules and installation scripts.
 - `home/` - Home-directory configurations and dotfiles.
+- `switch-to-pacman.sh` - APT-to-Pacman bootstrap migration utility.
 - `install.sh` - Main installation entry point.
 
 ## 🔸 Installation
 
-It is **highly recommended** to install in a fresh Termux installation.
+See [INSTALLATION.md](INSTALLATION.md) for installation guide and notes.
 
-Install requirements:
-
-```bash
-pkg update && pkg upgrade
-pkg --no-install-recommends git
-```
-
-Clone the repository and enter it:
-
-```bash
-git clone https://github.com/SmileLulz/smile-termux.git
-cd smile-termux
-```
-
-Install:
-
-```bash
-./install.sh
-```
-
-> During system update, Termux may ask you to override some config files. In that case, if you're running the installer on fresh Termux installation or you didn't edit those files manually to your liking - just say yes (`Y` or `y`) to all.
-
-## 🔸 What does it do?
+## 🔸 What does it do? (in order)
 
 - **System setup:**
-  - Asks you to select a package mirror.
-  - Updates the mirror and packages.
-  - Sets `--no-install-recommends` by default in apt/pkg.
-  - Configures APT UI.
-  - Installs and sets the default shell (configurable in `config/shell.txt`, `fish` by default).
-  - Asks you to set a password for any remote access authentications.
+  - Varifies the pacman bootstrap and package manager.
+  - Updates the system.
+  - Installs and sets the default shell configured in `config/shell.txt` (`fish` by default).
+  - Asks you to set a password for any remote access authentication.
   - Asks you to allow and set up the storage permission.
-  - Creates common local directories for user-installed binaries and libraries (also added in `PATH`).
+  - Creates common local directories for user-installed binaries
+  and libraries.
 - **Packages:**
   - Install packages listed/configured in `config/packages.txt` (**essential** packages must remain, you add more, but don't remove any).
 - **Home directory files (aka dotfiles / config files):**
@@ -67,20 +51,36 @@ Install:
   - Generates application-specific configurations for Termux, Fish/Pure, Micro, and Fastfetch (fastfetch-box).
 - **External binaries:**
   - Installs external binaries in `~/.local/bin` (available in `PATH`):
+    - `pkgferry` - Installs applications from public release pages (https://github.com/SmileLulz/pkgferry).
     - `runstash` - An easy to use script runner (https://github.com/SmileLulz/runstash).
 
-### Shell aliases and functions
+## 🔸 Configuration
 
-- `upg` = `pkg update && pkg upgrade`
-- `ls` = Detailed eza listing (including hidden files)
-- `la` = All files, compact listing
-- `ll` = Detailed eza listing
-- `lt` = Tree listing
-- `e` = `micro` (text editor)
-- `r` = `runstash` (script runner)
-- `mkcd` = Create directory and enter it
+| File                  | Purpose                         |
+| --------------------- | ------------------------------- |
+| `config/packages.txt` | Package selection               |
+| `config/shell.txt`    | Default shell                   |
+| `config/font.txt`     | Font selection                  |
+| `config/theme.txt`    | Terminal and application colors |
 
-### Environment variables
+## 🔸 Shell aliases and functions
+
+| Alias   | Command                                                           | Description                            |
+| ------- | ----------------------------------------------------------------- | -------------------------------------- |
+| `spkg`  | `pacman -Ss`                                                      | Search for packages                    |
+| `ipkg`  | `pacman -S`                                                       | Install packages                       |
+| `upkg`  | `pacman -Syu`                                                     | Update the system (packages)           |
+| `uupkg` | `pacman -Syyu`                                                    | Update package mirrors and the system  |
+| `rpkg`  | `pacman -Rns`                                                     | Remove packages                        |
+| `ls`    | `eza -al --color=always --group-directories-first --icons=always` | Detailed eza listing                   |
+| `la`    | `eza -a --color=always --group-directories-first --icons=always`  | Compact listing including hidden files |
+| `ll`    | `eza -l --color=always --group-directories-first --icons=always`  | Detailed listing                       |
+| `lt`    | `eza -aT --color=always --group-directories-first --icons=always` | Tree listing                           |
+| `e`     | `micro`                                                           | Open Micro text editor                 |
+| `r`     | `runstash`                                                        | Run scripts with runstash              |
+| `mkcd`  | (It's a function that combines `mkdir -p` and `cd`)               | Create a directory and enter it        |
+
+## 🔸 Environment variables
 
 - `XDG_CONFIG_HOME` = `$HOME/.config`
 - `XDG_DATA_HOME` = `$HOME/.local/share`
@@ -91,15 +91,15 @@ Install:
 - `EDITOR` = `micro`
 - `VISUAL` = `$EDITOR`
 
-### `PATH` directories
+## 🔸 `PATH` directories
 
-- `~/.local/bin` - Common local bin directory
-- `~/.local/lib` - Common local lib directory
+- `~/.local/bin` = Common local binary directory
+- `~/.local/lib` = Common local library directory
 
-### System information and greeter
+## 🔸 System information and greeter
 
-System information are provided by `fastfetch`, and the greeter is a custom script placed in `~/.local/lib` called `fastfetch-box`.
+Fastfetch provides system information. And a custom responsive renderer, fastfetch-box, displays system information inside a themed Unicode box.
 
 ## 🔸 License
 
-[GNU General Public License v3.0 only.](LICENSE).
+[MIT](LICENSE)

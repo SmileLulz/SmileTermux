@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: MIT
 # Copyright (C) 2026 SmileLulz
 
 set -Eeuo pipefail
@@ -360,7 +360,7 @@ install_generated \
 
 install_generated \
     "$TMP_DIR/fastfetch.sh" \
-    "$HOME/.config/smile-termux/theme/fastfetch.sh"
+    "$HOME/.config/SmileTermux/theme/fastfetch.sh"
 
 install_generated \
     "$TMP_DIR/$THEME_ID.micro" \

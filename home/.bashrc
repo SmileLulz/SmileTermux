@@ -1,6 +1,3 @@
-# SPDX-License-Identifier: GPL-3.0-only
-# Copyright (C) 2026 SmileLulz
-
 # ==========================================
 # XDG Base Directories
 # ==========================================
@@ -39,7 +36,11 @@ export PATH="$HOME/.local/bin:$HOME/.local/lib:$PATH"
 # Aliases
 # ==========================================
 
-alias upg="pkg update && pkg upgrade"
+alias spkg="pacman -Ss"
+alias ipkg="pacman -S"
+alias upkg="pacman -Syu"
+alias uupkg="pacman -Syyu"
+alias rpkg="pacman -Rns"
 
 alias ls='eza -al --color=always --group-directories-first --icons=always'
 alias la='eza -a --color=always --group-directories-first --icons=always'

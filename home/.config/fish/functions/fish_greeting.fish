@@ -1,10 +1,3 @@
-# SPDX-License-Identifier: GPL-3.0-only
-# Copyright (C) 2026 SmileLulz
-
-# ==========================================
-# Startup greeting
-# ==========================================
-
 function fish_greeting --description "Display responsive system information"
     set -l renderer "$HOME/.local/lib/fastfetch-box"
 

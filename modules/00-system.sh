@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: MIT
 # Copyright (C) 2026 SmileLulz
 
 set -Eeuo pipefail
@@ -11,16 +11,45 @@ set -Eeuo pipefail
 
 MODULE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_DIR="${DOTFILES_REPO_DIR:-$(cd -- "$MODULE_DIR/.." && pwd -P)}"
+
 SHELL_CONFIG="$REPO_DIR/config/shell.txt"
 
 # ==========================================
 # Termux verification
 # ==========================================
 
-if ! command -v pkg >/dev/null 2>&1; then
-    echo "Error: This installer must run inside Termux." >&2
+if [[ -z "${PREFIX:-}" || ! -r "$PREFIX/bin/termux-setup-package-manager" ]]; then
+    echo "Error: Invalid Termux environment." >&2
     exit 1
 fi
+
+# ==========================================
+# Package manager verification
+# ==========================================
+
+source "$PREFIX/bin/termux-setup-package-manager"
+
+if [[ "${TERMUX_APP_PACKAGE_MANAGER:-}" != "pacman" ]]; then
+    echo "Error: SmileTermux requires the Pacman bootstrap." >&2
+    echo "Detected package manager: ${TERMUX_APP_PACKAGE_MANAGER:-unknown}" >&2
+    echo >&2
+    echo "Switch to the Pacman bootstrap before running this installer." >&2
+    echo "See: https://termux-pacman.dev/" >&2
+    exit 1
+fi
+
+command -v pacman >/dev/null 2>&1 || {
+    echo "Error: pacman command is unavailable." >&2
+    exit 1
+}
+
+[[ -s "$PREFIX/etc/pacman.conf" ]] || {
+    echo "Error: Pacman configuration is missing." >&2
+    exit 1
+}
+
+echo "Package manager: Pacman"
+echo "Pacman environment verified!"
 
 # ==========================================
 # Validate shell configuration
@@ -62,84 +91,13 @@ echo "Selected shell: $SELECTED_SHELL"
 echo "Shell configuration validated."
 
 # ==========================================
-# APT configuration
-# ==========================================
-
-echo "Configuring APT defaults..."
-
-APT_CONFIG_DIR="$PREFIX/etc/apt/apt.conf.d"
-
-mkdir -p "$APT_CONFIG_DIR"
-
-cat > "$APT_CONFIG_DIR/99no-recommends" <<'EOF'
-APT::Install-Recommends "false";
-EOF
-
-echo "APT recommendations disabled by default!"
-
-# ==========================================
-# APT UI configuration
-# ==========================================
-
-APT_UI_SOURCE="$REPO_DIR/config/apt/99smile-termux-ui.conf"
-APT_UI_DIR="$PREFIX/etc/apt/apt.conf.d"
-APT_UI_DEST="$APT_UI_DIR/99smile-termux-ui.conf"
-
-[[ -f "$APT_UI_SOURCE" && ! -L "$APT_UI_SOURCE" ]] || {
-    echo "Error: APT UI configuration not found." >&2
-    exit 1
-}
-
-mkdir -p "$APT_UI_DIR"
-
-if [[ -L "$APT_UI_DEST" ]]; then
-    echo "Error: APT UI configuration destination is a symlink." >&2
-    exit 1
-elif [[ -e "$APT_UI_DEST" && ! -f "$APT_UI_DEST" ]]; then
-    echo "Error: Invalid APT UI configuration destination." >&2
-    exit 1
-elif [[ -f "$APT_UI_DEST" ]] && cmp -s "$APT_UI_SOURCE" "$APT_UI_DEST"; then
-    echo "APT UI configuration is already up to date."
-else
-    if [[ -e "$APT_UI_DEST" ]]; then
-        printf 'Replace existing APT UI configuration? [y/N] ' > /dev/tty
-
-        answer=""
-        if [[ -r /dev/tty ]]; then
-            IFS= read -r answer < /dev/tty || true
-        fi
-
-        if [[ ! "$answer" =~ ^[Yy]$ ]]; then
-            echo "Keeping existing APT UI configuration."
-        else
-            install -m 644 "$APT_UI_SOURCE" "$APT_UI_DEST"
-            echo "APT UI configuration updated."
-        fi
-    else
-        install -m 644 "$APT_UI_SOURCE" "$APT_UI_DEST"
-        echo "APT UI configuration installed."
-    fi
-fi
-
-# ==========================================
-# Setup package mirrors
-# ==========================================
-
-echo
-echo "Configuring package mirrors..."
-termux-change-repo
-
-# ==========================================
 # System update
 # ==========================================
 
 echo
-echo "Updating package repositories..."
-pkg update
+echo "Updating system and package repositories..."
 
-echo
-echo "Upgrading installed packages..."
-pkg upgrade -y
+pacman -Syyu --noconfirm
 
 # ==========================================
 # Install selected shell
@@ -147,7 +105,8 @@ pkg upgrade -y
 
 echo
 echo "Installing selected shell: $SELECTED_SHELL"
-pkg install -y --no-install-recommends "$SELECTED_SHELL"
+
+pacman -S --needed --noconfirm "$SELECTED_SHELL"
 
 command -v "$SELECTED_SHELL" >/dev/null 2>&1 || {
     echo "Error: Shell installation failed: $SELECTED_SHELL" >&2
@@ -170,8 +129,10 @@ echo "Default shell set to $SELECTED_SHELL."
 # ==========================================
 
 if ! command -v passwd >/dev/null 2>&1; then
+    echo
     echo "Installing Termux password authentication utility..."
-    pkg install -y termux-auth
+
+    pacman -S --needed --noconfirm termux-auth
 fi
 
 if ! command -v passwd >/dev/null 2>&1; then
@@ -181,6 +142,7 @@ fi
 
 echo
 echo "Set a password (for any remote access authentication):"
+
 passwd
 
 # ==========================================
@@ -189,6 +151,7 @@ passwd
 
 echo
 echo "Setting up storage permission..."
+
 termux-setup-storage
 
 echo "Storage permission setup completed!"
@@ -204,7 +167,7 @@ mkdir -p \
     "$HOME/.local/bin" \
     "$HOME/.local/lib"
 
-echo "Local binary directory created!"
+echo "Local directories created!"
 
 # ==========================================
 # Completion

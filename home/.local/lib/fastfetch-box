@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: MIT
 # Copyright (C) 2026 SmileLulz
 
 set -Eeuo pipefail
@@ -72,7 +72,7 @@ BORDER=""
 ACCENT=""
 LABEL_COLOR=""
 
-THEME_FILE="$HOME/.config/smile-termux/theme/fastfetch.sh"
+THEME_FILE="$HOME/.config/SmileTermux/theme/fastfetch.sh"
 
 if [[ -r "$THEME_FILE" ]]; then
     source "$THEME_FILE"
