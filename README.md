@@ -6,7 +6,7 @@ Designed to be minimal, reproducible, and easy to customize.
 > Status: Experimental
 
 > [!IMPORTANT]
-> I built this project for my personal use case. I am not accepting pull requests. Read [CONTRIBUTING.md](CONTRIBUTING.md)
+> I built this project for my personal use case. I am not accepting pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) for more info.
 
 ## 🔸 Structure
 
