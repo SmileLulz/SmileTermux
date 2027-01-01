@@ -10,6 +10,7 @@ set -Eeuo pipefail
 # ==========================================
 
 command -v fastfetch >/dev/null 2>&1 || exit 0
+
 command -v jq >/dev/null 2>&1 || {
     fastfetch --logo none
     exit 0
@@ -23,7 +24,7 @@ get_terminal_width() {
     local columns=""
     local size rows
 
-    # Get actual terminal dimensions
+    # Get actual terminal dimensions.
     if [[ -t 1 ]] && command -v stty >/dev/null 2>&1; then
         size="$(stty size < /dev/tty 2>/dev/null || true)"
 
@@ -32,13 +33,13 @@ get_terminal_width() {
         fi
     fi
 
-    # Fallback to tput
+    # Fallback to tput.
     if [[ ! "$columns" =~ ^[0-9]+$ ]] &&
        command -v tput >/dev/null 2>&1; then
         columns="$(tput cols 2>/dev/null || true)"
     fi
 
-    # Fallback to environment
+    # Fallback to environment.
     if [[ ! "$columns" =~ ^[0-9]+$ ]]; then
         columns="${COLUMNS:-40}"
     fi
@@ -51,17 +52,13 @@ get_terminal_width() {
 
 TERMINAL_WIDTH="$(get_terminal_width)"
 
-# Maximum box width, centered on wider terminals.
-# BOX_WIDTH=$(( TERMINAL_WIDTH < 72 ? TERMINAL_WIDTH : 72 ))
-# CONTENT_WIDTH=$(( BOX_WIDTH - 4 ))
-# OUTER_PADDING=$(( (TERMINAL_WIDTH - BOX_WIDTH) / 2 ))
-
-# Full terminal width
+# Full terminal width.
 BOX_WIDTH="$TERMINAL_WIDTH"
-CONTENT_WIDTH=$(( BOX_WIDTH - 4 ))
+CONTENT_WIDTH=$(( BOX_WIDTH - 2 ))
 OUTER_PADDING=0
 
-if (( CONTENT_WIDTH < 4 )); then
+# The icon + arrow prefix needs enough room for a few value columns.
+if (( CONTENT_WIDTH < 10 )); then
     fastfetch --logo none
     exit 0
 fi
@@ -84,10 +81,92 @@ fi
 unset THEME_FILE
 
 # ==========================================
+# Shell version
+# ==========================================
+
+get_shell_version() {
+    local shell_name="$1"
+    local version=""
+
+    case "$shell_name" in
+        fish)
+            if command -v fish >/dev/null 2>&1; then
+                version="$(
+                    fish --version 2>/dev/null |
+                        sed -nE 's/^fish, version ([0-9]+(\.[0-9]+)+).*/\1/p'
+                )"
+            fi
+            ;;
+
+        bash)
+            if command -v bash >/dev/null 2>&1; then
+                version="$(
+                    bash --version 2>/dev/null |
+                        sed -nE '1s/.*version ([0-9]+(\.[0-9]+)+).*/\1/p'
+                )"
+            fi
+            ;;
+
+        zsh)
+            if command -v zsh >/dev/null 2>&1; then
+                version="$(
+                    zsh --version 2>/dev/null |
+                        sed -nE 's/^zsh ([0-9]+(\.[0-9]+)+).*/\1/p'
+                )"
+            fi
+            ;;
+    esac
+
+    printf '%s' "$version"
+}
+
+SHELL_NAME="${FASTFETCH_BOX_SHELL:-${SHELL:-bash}}"
+SHELL_NAME="${SHELL_NAME##*/}"
+SHELL_VERSION="$(get_shell_version "$SHELL_NAME")"
+
+# ==========================================
+# System values
+# ==========================================
+
+KERNEL_STRING="$(uname -sr 2>/dev/null || true)"
+OS_NAME="$(uname -o 2>/dev/null || uname -s 2>/dev/null || true)"
+ARCHITECTURE="$(uname -m 2>/dev/null || true)"
+
+DEVICE_MODEL_FALLBACK=""
+
+if command -v getprop >/dev/null 2>&1; then
+    DEVICE_MODEL_FALLBACK="$(
+        getprop ro.product.model 2>/dev/null || true
+    )"
+fi
+
+# Read the filesystem containing Termux's home.
+# Fastfetch Disk is the fallback.
+
+DF_USED=0
+DF_TOTAL=0
+
+if command -v df >/dev/null 2>&1; then
+    DF_STATS="$(
+        df -Pk "$HOME" 2>/dev/null |
+            awk 'NR == 2 {
+                printf "%.0f %.0f", $3 * 1024, $2 * 1024
+            }' || true
+    )"
+
+    if [[ -n "$DF_STATS" ]]; then
+        read -r DF_USED DF_TOTAL <<< "$DF_STATS"
+    fi
+fi
+
+[[ "$DF_USED" =~ ^[0-9]+$ ]] || DF_USED=0
+[[ "$DF_TOTAL" =~ ^[0-9]+$ ]] || DF_TOTAL=0
+
+# ==========================================
 # Fastfetch data
 # ==========================================
 
-STRUCTURE="title:os:host:kernel:uptime:packages:shell:terminal:cpu:memory:battery"
+STRUCTURE="host:kernel:uptime:packages:terminal:shell:cpu:gpu:memory:disk"
 
 if ! DATA="$(
     fastfetch \
@@ -104,7 +183,17 @@ fi
 # Format Fastfetch JSON
 # ==========================================
 
-ROWS="$(jq --arg shell_override "${FASTFETCH_BOX_SHELL:-}" -r '
+ROWS="$(jq \
+    --arg shell_override "$SHELL_NAME" \
+    --arg shell_version "$SHELL_VERSION" \
+    --arg kernel_string "$KERNEL_STRING" \
+    --arg os_name "$OS_NAME" \
+    --arg architecture "$ARCHITECTURE" \
+    --arg device_fallback "$DEVICE_MODEL_FALLBACK" \
+    --arg home "$HOME" \
+    --argjson df_used "$DF_USED" \
+    --argjson df_total "$DF_TOTAL" \
+    -r '
     def ffmod($name):
         [
             .[]
@@ -112,19 +201,16 @@ ROWS="$(jq --arg shell_override "${FASTFETCH_BOX_SHELL:-}" -r '
             | .result
         ][0] // null;
 
-    def row($kind; $label; $value):
-        if $value == null or (($value | tostring) == "") then
-            empty
-        else
-            {
-                kind: $kind,
-                label: $label,
-                value: ($value | tostring)
-            }
-        end;
+    def first_value($values):
+        [
+            $values[]
+            | select(. != null and ((tostring) | length) > 0)
+        ][0] // null;
 
     def size($n):
-        if $n >= 1073741824 then
+        if $n >= 1099511627776 then
+            (((($n / 1099511627776) * 10) | round) / 10 | tostring) + " TiB"
+        elif $n >= 1073741824 then
             (((($n / 1073741824) * 10) | round) / 10 | tostring) + " GiB"
         elif $n >= 1048576 then
             (((($n / 1048576) * 10) | round) / 10 | tostring) + " MiB"
@@ -134,149 +220,295 @@ ROWS="$(jq --arg shell_override "${FASTFETCH_BOX_SHELL:-}" -r '
             "\($n) B"
         end;
 
-    def duration($ms):
-        (($ms / 1000) | floor) as $s
-        | ($s / 86400 | floor) as $d
-        | ($s % 86400 / 3600 | floor) as $h
-        | ($s % 3600 / 60 | floor) as $m
-        | [
-            if $d > 0 then "\($d)d" else empty end,
-            if $h > 0 then "\($h)h" else empty end,
-            if $m > 0 then "\($m)m" else empty end,
-            if $d == 0 and $h == 0 and $m == 0 then "\($s)s" else empty end
-          ]
-        | join(" ");
+    def usage($used; $total):
+        "\(size($used)) / \(size($total)) (\((($used * 100 / $total) | round))%)";
 
-    ffmod("title") as $title
-    | ffmod("os") as $os
-    | ffmod("host") as $host
+    def item($icon; $value):
+        if $value == null or ((($value | tostring) | length) == 0) then
+            empty
+        else
+            {
+                kind: "item",
+                icon: $icon,
+                value: ($value | tostring)
+            }
+        end;
+
+    def under_home($path; $mount):
+        $mount != "" and (
+            $path == $mount
+            or ($mount == "/" and ($path | startswith("/")))
+            or ($path | startswith($mount + "/"))
+        );
+
+    def manager_name:
+        gsub("(?<upper>[A-Z])"; "-\(.upper | ascii_downcase)");
+
+    ffmod("host") as $host
     | ffmod("kernel") as $kernel
     | ffmod("uptime") as $uptime
     | ffmod("packages") as $packages
-    | ffmod("shell") as $shell
     | ffmod("terminal") as $terminal
+    | ffmod("shell") as $shell
     | ffmod("cpu") as $cpu
+    | ffmod("gpu") as $gpu
     | ffmod("memory") as $memory
-    | ffmod("battery") as $batteries
+    | ffmod("disk") as $disks
+
+    # --------------------------------------
+    # Device
+    # --------------------------------------
 
     | (
-        if ($batteries | type) == "array" then
-            $batteries[0]
-        else
-            $batteries
-        end
-      ) as $battery
+        first_value([
+            $host.name,
+            $host.family,
+            $device_fallback
+        ]) // "Unknown device"
+      ) as $device
 
     | (
-        if $battery == null then ""
+        if ($architecture | length) > 0 then
+            "[" + $architecture + "]"
         else
-            ($battery.status // []) as $status
-            | [
-                ($battery.modelName // empty),
-                if $battery.capacity != null then
-                    "\(($battery.capacity | round))%"
-                else empty end,
-                (if ($status | type) == "array"
-                 then ($status | join(", "))
-                 else ($status | tostring)
-                 end)
-            ]
-            | map(select(. != ""))
-            | join(" · ")
+            ($kernel.architecture // "")
         end
-      ) as $battery_text
+      ) as $arch
 
-    | [
-        row(
-            "identity";
-            "";
-            [
-                ($title.userName // "termux"),
-                ($title.hostName // "localhost")
-            ] | join("@")
-        ),
+    # --------------------------------------
+    # Packages
+    # --------------------------------------
 
-        row("section"; ""; "SYSTEM"),
+    | (
+        [
+            ($packages // {})
+            | to_entries[]
+            | select(
+                .key != "all"
+                and ((.key | endswith("All")) | not)
+                and (.value | type == "number" and . > 0)
+            )
+            | "\(.value) (\(.key | manager_name))"
+        ]
+        | join(", ")
+      ) as $package_managers
 
-        row("item"; "OS";
-            ($os.prettyName // $os.name // $os.id)
-        ),
+    | (
+        if $package_managers != "" then
+            $package_managers + " [pkg]"
+        elif $packages.all != null then
+            "\($packages.all) packages [pkg]"
+        else
+            "Package data unavailable [pkg]"
+        end
+      ) as $package_text
 
-        row("item"; "DEVICE";
-            ($host.name // $host.family // $host.productName)
-        ),
+    # --------------------------------------
+    # Terminal
+    # --------------------------------------
 
-        row("item"; "KERNEL";
+    | (
+        first_value([
+            $terminal.prettyName,
+            $terminal.processName,
+            $terminal.exeName,
+            $terminal.name
+        ]) // "Unknown terminal"
+      ) as $terminal_name
+
+    | (
+        $terminal_name
+        + (
+            if ($terminal.version // "") != "" then
+                " " + $terminal.version
+            else
+                ""
+            end
+        )
+      ) as $terminal_text
+
+    # --------------------------------------
+    # Shell
+    # --------------------------------------
+
+    | (
+        if $shell_override != "" then
+            $shell_override
+            + (
+                if $shell_version != "" then
+                    " " + $shell_version
+                else
+                    ""
+                end
+            )
+        else
+            (
+                first_value([
+                    $shell.prettyName,
+                    $shell.exeName,
+                    $shell.processName
+                ]) // "Unknown shell"
+            )
+            + (
+                if ($shell.version // "") != "" then
+                    " " + $shell.version
+                else
+                    ""
+                end
+            )
+        end
+      ) as $shell_text
+
+    # --------------------------------------
+    # Kernel
+    # --------------------------------------
+
+    | (
+        if ($kernel_string | length) > 0 then
+            $kernel_string
+        else
             [
                 $kernel.name,
-                $kernel.release,
-                $kernel.architecture
-            ] | map(select(. != null and . != "")) | join(" ")
-        ),
+                $kernel.release
+            ]
+            | map(select(. != null and . != ""))
+            | join(" ")
+        end
+      ) as $kernel_text
 
-        row("item"; "UPTIME";
-            if $uptime.uptime != null
-            then duration($uptime.uptime)
-            else null end
-        ),
+    # --------------------------------------
+    # GPU
+    # --------------------------------------
 
-        row("item"; "SHELL";
-            if $shell_override != "" then
-                $shell_override
-            elif $shell.prettyName != null then
-                $shell.prettyName
-                + (if ($shell.version // "") != ""
-                   then " " + $shell.version
-                   else "" end)
+    | (
+        if ($gpu | type) == "array" then
+            [
+                $gpu[]
+                | .name // .vendor // empty
+                | select(. != "")
+            ]
+            | join(", ")
+        else
+            first_value([
+                $gpu.name,
+                $gpu.vendor
+            ]) // null
+        end
+      ) as $gpu_text
+
+    # --------------------------------------
+    # Memory
+    # --------------------------------------
+
+    | (
+        if $memory.total != null
+            and $memory.total > 0
+            and $memory.used != null then
+            usage($memory.used; $memory.total)
+        else
+            null
+        end
+      ) as $memory_text
+
+    # --------------------------------------
+    # Storage
+    # --------------------------------------
+
+    | (
+        ($disks // [])
+        | if type == "array" then . else [] end
+        | map(select(under_home($home; (.mountpoint // ""))))
+        | sort_by((.mountpoint // "") | length)
+        | last
+      ) as $home_disk
+
+    | (
+        if $df_total > 0 then
+            usage($df_used; $df_total)
+        elif $home_disk != null
+            and $home_disk.bytes.total != null
+            and $home_disk.bytes.total > 0
+            and $home_disk.bytes.free != null then
+
+            ([($home_disk.bytes.total - $home_disk.bytes.free), 0] | max) as $used
+            | usage($used; $home_disk.bytes.total)
+        else
+            null
+        end
+      ) as $storage_text
+
+    # --------------------------------------
+    # Uptime
+    # --------------------------------------
+
+    | (
+        if $uptime.uptime != null then
+            (($uptime.uptime / 1000) | floor) as $seconds
+            | ($seconds / 86400 | floor) as $days
+            | ($seconds % 86400 / 3600 | floor) as $hours
+            | ($seconds % 3600 / 60 | floor) as $minutes
+            | "\($days)d \($hours)h \($minutes)m"
+        else
+            null
+        end
+      ) as $uptime_text
+
+    # --------------------------------------
+    # Rows
+    # --------------------------------------
+
+    | [
+        # First section
+        item("󰀲"; (
+            $device
+            + (if $arch != "" then " " + $arch else "" end)
+        )),
+
+        item("󰏖"; $package_text),
+        item(""; $terminal_text),
+        item(""; $shell_text),
+        item(""; (
+            if $kernel_text != "" then
+                $kernel_text
             else
-                ($shell.exeName // $shell.processName)
+                "Unknown kernel"
             end
-        ),
+        )),
 
-        row("item"; "TERMINAL";
-            if $terminal.prettyName != null then
-                $terminal.prettyName
-                + (if ($terminal.version // "") != ""
-                   then " " + $terminal.version
-                   else "" end)
+        {kind: "section"},
+
+        # Second section
+        # item(
+        #     (if ($os_name | ascii_downcase | contains("android"))
+        #      then "󰦧"
+        #      else ""
+        #      end);
+        #     (if $os_name != "" then $os_name else "Unknown OS" end)
+        # ),
+
+        item(""; (
+            first_value([$cpu.cpu]) // "Unavailable"
+        )),
+
+        item("󰢮"; (
+            if ($gpu_text // "") != "" then
+                $gpu_text
             else
-                ($terminal.processName // $terminal.exeName // $terminal.name)
+                "Unavailable"
             end
-        ),
+        )),
 
-        row("item"; "PACKAGES";
-            if $packages.all != null
-            then "\($packages.all) installed"
-            else null end
-        ),
-
-        row("section"; ""; "HARDWARE"),
-
-        row("item"; "CPU";
-            if $cpu.cpu != null then
-                $cpu.cpu
-                + (if $cpu.cores.logical != null
-                   then " (\($cpu.cores.logical) threads)"
-                   else "" end)
-            else null end
-        ),
-
-        row("item"; "MEMORY";
-            if $memory.total != null and $memory.total > 0 then
-                "\(size($memory.used)) / \(size($memory.total))"
-            else null end
-        ),
-
-        row("item"; "BATTERY"; $battery_text)
-    ]
+        item(""; ($memory_text // "Unavailable")),
+        item("󰋊"; ($storage_text // "Unavailable")),
+        item("󱑂"; ($uptime_text // "Unavailable"))
+      ]
 
     | .[]
-    | if .kind == "item" then
-        [.kind, .label, .value]
+    | if .kind == "section" then
+        "section"
       else
-        [.kind, .value]
+        [.icon, .value] | @tsv
       end
-    | @tsv
 ' <<< "$DATA")" || {
     fastfetch --logo none
     exit 0
@@ -292,99 +524,88 @@ ROWS="$(jq --arg shell_override "${FASTFETCH_BOX_SHELL:-}" -r '
 # ==========================================
 
 horizontal=""
+
 for ((i = 0; i < BOX_WIDTH - 2; i++)); do
     horizontal+="─"
 done
 
 draw_top() {
-    printf '%*s' "$OUTER_PADDING" ''
     printf '%s╭%s╮%s\n' "$BORDER" "$horizontal" "$RESET"
 }
 
 draw_rule() {
-    printf '%*s' "$OUTER_PADDING" ''
     printf '%s├%s┤%s\n' "$BORDER" "$horizontal" "$RESET"
 }
 
 draw_bottom() {
-    printf '%*s' "$OUTER_PADDING" ''
     printf '%s╰%s╯%s\n' "$BORDER" "$horizontal" "$RESET"
+}
+
+draw_blank() {
+    printf '\n'
 }
 
 display_width() {
     printf '%s' "$1" | wc -L
 }
 
-draw_line() {
-    local text="$1"
-    local color="${2:-}"
-    local width
-    local padding
-
-    width="$(display_width "$text")"
-    padding=$(( CONTENT_WIDTH - width ))
-
-    (( padding < 0 )) && padding=0
-
-    printf '%*s' "$OUTER_PADDING" ''
-    printf '%s│ ' "$BORDER"
-    printf '%s%s%s' "$color" "$text" "$RESET"
-    printf '%*s' "$padding" ''
-    printf ' %s│%s\n' "$BORDER" "$RESET"
-}
-
-draw_line_parts() {
-    local label="$1"
-    local value="$2"
-    local width
-    local padding
-
-    width="$(display_width "${label}${value}")"
-    padding=$(( CONTENT_WIDTH - width ))
-    (( padding < 0 )) && padding=0
-
-    printf '%*s' "$OUTER_PADDING" ''
-    printf '%s│ ' "$BORDER"
-    printf '%s%s%s%s' "$LABEL_COLOR" "$label" "$RESET" "$value"
-    printf '%*s' "$padding" ''
-    printf ' %s│%s\n' "$BORDER" "$RESET"
-}
-
 # ==========================================
 # Responsive text wrapping
 # ==========================================
 
+draw_row_line() {
+    local icon="$1"
+    local text="$2"
+    local prefix_width="$3"
+    local first_line="$4"
+    local text_width
+    local padding
+
+    text_width="$(display_width "$text")"
+    padding=$(( CONTENT_WIDTH - prefix_width - text_width ))
+
+    (( padding < 0 )) && padding=0
+
+    if [[ "$first_line" == true ]]; then
+        printf '   %s%s%s  %s%s ' \
+            "$ACCENT" "$icon" "$RESET" \
+            "$LABEL_COLOR" "$RESET"
+    else
+        # Align wrapped lines with the value.
+        printf '%*s' "$prefix_width" ''
+    fi
+
+    printf '%s' "$text"
+    printf '%*s' "$padding" ''
+    printf '\n'
+}
+
 draw_item() {
-    local label="$1"
+    local icon="$1"
     local value="$2"
-    local label_width=8
+    local prefix="   ${icon}   "
+    local prefix_width
     local value_width
-    local prefix
     local part
     local first_line=true
 
-    if (( CONTENT_WIDTH >= label_width + 12 )); then
-        value_width=$(( CONTENT_WIDTH - label_width - 2 ))
-        printf -v prefix '%-*s  ' "$label_width" "$label"
+    prefix_width="$(display_width "$prefix")"
+    value_width=$(( CONTENT_WIDTH - prefix_width ))
 
-        while IFS= read -r part || [[ -n "$part" ]]; do
-            if [[ "$first_line" == true ]]; then
-                draw_line_parts "$prefix" "$part"
-                first_line=false
-            else
-                draw_line "${prefix//?/ }$part"
-            fi
-        done < <(printf '%s\n' "$value" | fold -s -w "$value_width")
-    else
-        draw_line "$label" "$LABEL_COLOR"
+    (( value_width < 1 )) && value_width=1
 
-        value_width=$(( CONTENT_WIDTH - 2 ))
-        (( value_width < 1 )) && value_width=1
+    while IFS= read -r part || [[ -n "$part" ]]; do
+        draw_row_line \
+            "$icon" \
+            "$part" \
+            "$prefix_width" \
+            "$first_line"
 
-        while IFS= read -r part || [[ -n "$part" ]]; do
-            draw_line "  $part"
-        done < <(printf '%s\n' "$value" | fold -s -w "$value_width")
-    fi
+        first_line=false
+    done < <(
+        printf '%s\n' "$value" |
+            fold -s -w "$value_width"
+    )
 }
 
 # ==========================================
@@ -392,24 +613,22 @@ draw_item() {
 # ==========================================
 
 draw_top
-draw_line "TERMUX / SYSTEM" "$ACCENT"
-draw_rule
+draw_blank
 
-while IFS=$'\t' read -r kind first second; do
-    case "$kind" in
-        identity)
-            draw_line "$first" "$ACCENT"
-            ;;
+while IFS= read -r line; do
+    if [[ "$line" == "section" ]]; then
+        draw_blank
+        draw_rule
+        draw_blank
+        continue
+    fi
 
-        section)
-            draw_rule
-            draw_line "$first" "$ACCENT"
-            ;;
+    IFS=$'\t' read -r icon value <<< "$line"
 
-        item)
-            draw_item "$first" "$second"
-            ;;
-    esac
+    [[ -n "${icon:-}" ]] || continue
+
+    draw_item "$icon" "$value"
 done <<< "$ROWS"
 
+draw_blank
 draw_bottom

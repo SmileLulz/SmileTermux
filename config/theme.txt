@@ -12,41 +12,41 @@ theme_id=ashen-pastel
 # Base
 # ==========================================
 
-background=#161719
-foreground=#EEE9E3
-cursor=#EEE9E3
+background=#27272C
+foreground=#EAE7E9
+cursor=#E3AAB8
 
 # ==========================================
 # ANSI palette
 # ==========================================
 
-color0=#161719
-color1=#E9828D
-color2=#B4CA94
-color3=#EDBC70
-color4=#8CB5D5
-color5=#C997D2
-color6=#85C9C3
-color7=#DED8D1
+color0=#27272C
+color1=#E3AAB8
+color2=#B7CBAA
+color3=#E1CF98
+color4=#ABC4DD
+color5=#C0B2DA
+color6=#A8CFC2
+color7=#BDB8C0
 
-color8=#77777B
-color9=#F4959E
-color10=#C8DDA2
-color11=#F4CF8A
-color12=#A2C8E4
-color13=#D8A9E0
-color14=#9ADAD2
-color15=#F8F3EC
+color8=#A7A1AA
+color9=#E6B99D
+color10=#A8CFC2
+color11=#E1CF98
+color12=#ABC4DD
+color13=#D0ADC5
+color14=#ABC4DD
+color15=#EAE7E9
 
 # ==========================================
 # Shared UI colors
 # ==========================================
 
-muted=#85858A
-muted_bright=#A5A0A0
+muted=#A7A1AA
+muted_bright=#BDB8C0
 
-surface1=#1D1E21
-surface2=#292A2E
-surface3=#333439
+surface1=#2E2E34
+surface2=#36363D
+surface3=#45444C
 
-selection=#414247
+selection=#3A3547

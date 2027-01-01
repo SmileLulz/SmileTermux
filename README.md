@@ -1,7 +1,12 @@
-# [>_] smile-termux
+# [>_] SmileTermux
 
 A clean and modular setup for building your Termux environment with your preferred shell, tools, fonts, and configurations.
 Designed to be minimal, reproducible, and easy to customize.
+
+> Status: Experimental
+
+> [!IMPORTANT]
+> I built this project for my personal use case. I am not accepting pull requests. Read [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## 🔸 Structure
 
@@ -41,10 +46,11 @@ Install:
 - **System setup:**
   - Asks you to select a package mirror.
   - Updates the mirror and packages.
-  - Installs and sets the default shell (configurable in `config/shell.txt`, `fish` by default).
   - Sets `--no-install-recommends` by default in apt/pkg.
   - Configures APT UI.
-  - Ask you to allow and set up the storage permission.
+  - Installs and sets the default shell (configurable in `config/shell.txt`, `fish` by default).
+  - Asks you to set a password for any remote access authentications.
+  - Asks you to allow and set up the storage permission.
   - Creates common local directories for user-installed binaries and libraries (also added in `PATH`).
 - **Packages:**
   - Install packages listed/configured in `config/packages.txt` (**essential** packages must remain, you add more, but don't remove any).

@@ -219,9 +219,9 @@ EOF
 # Fastfetch renderer
 # ==========================================
 
-BORDER_RGB="$(hex_to_rgb "${THEME[color9]}")"
-LABEL_RGB="$(hex_to_rgb "${THEME[color9]}")"
-ACCENT_RGB="$(hex_to_rgb "${THEME[color1]}")"
+BORDER_RGB="$(hex_to_rgb "${THEME[color1]}")"
+LABEL_RGB="$(hex_to_rgb "${THEME[color4]}")"
+ACCENT_RGB="$(hex_to_rgb "${THEME[color9]}")"
 
 cat > "$TMP_DIR/fastfetch.sh" <<EOF
 # ==========================================
@@ -284,7 +284,7 @@ color-link special "${THEME[color6]}"
 color-link underlined "underline ${THEME[color12]}"
 
 # Diagnostics
-color-link error "${THEME[color9]}"
+color-link error "${THEME[color1]}"
 color-link todo "bold ${THEME[color3]}"
 color-link gutter-info "${THEME[color4]}"
 color-link gutter-warning "${THEME[color3]}"
@@ -322,7 +322,7 @@ color-link diff-deleted "${THEME[color1]}"
 
 # Messages
 color-link message "${THEME[color4]}"
-color-link error-message "${THEME[color9]}"
+color-link error-message "${THEME[color1]}"
 EOF
 
 # ==========================================

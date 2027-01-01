@@ -119,6 +119,10 @@ case "$ACTION" in
         MODULES=("40-fonts.sh")
         ;;
 
+    theme)
+        MODULES=("41-theme.sh")
+        ;;
+
     binaries)
         MODULES=("50-binaries.sh")
         ;;
