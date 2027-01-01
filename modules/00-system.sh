@@ -52,6 +52,81 @@ echo "Package manager: Pacman"
 echo "Pacman environment verified!"
 
 # ==========================================
+# Pacman preferences
+# ==========================================
+
+PACMAN_CONF="$PREFIX/etc/pacman.conf"
+
+[[ -f "$PACMAN_CONF" && ! -L "$PACMAN_CONF" ]] || {
+    echo "Error: Invalid Pacman configuration." >&2
+    exit 1
+}
+
+PACMAN_CONF_TMP="$(mktemp "$PREFIX/etc/.pacman.conf.XXXXXX")"
+
+if ! awk '
+BEGIN {
+    in_options = 0
+    found_options = 0
+}
+
+/^[[:space:]]*\[/ {
+    if ($0 ~ /^[[:space:]]*\[options\][[:space:]]*$/) {
+        in_options = 1
+        found_options = 1
+
+        print
+        print "Color"
+        print "CheckSpace"
+        print "ParallelDownloads = 5"
+        next
+    }
+
+    in_options = 0
+}
+
+{
+    if (in_options) {
+        line = $0
+        sub(/^[[:space:]]*/, "", line)
+
+        if (line ~ /^Color([[:space:]]*(#.*)?)?$/)
+            next
+
+        if (line ~ /^CheckSpace([[:space:]]*(#.*)?)?$/)
+            next
+
+        if (line ~ /^ParallelDownloads[[:space:]]*=/)
+            next
+
+        if (line ~ /^VerbosePkgLists([[:space:]]*(#.*)?)?$/)
+            next
+    }
+
+    print
+}
+
+END {
+    if (!found_options)
+        exit 1
+}
+' "$PACMAN_CONF" > "$PACMAN_CONF_TMP"; then
+    rm -f -- "$PACMAN_CONF_TMP"
+    echo "Error: Could not update Pacman configuration." >&2
+    exit 1
+fi
+
+chmod --reference="$PACMAN_CONF" "$PACMAN_CONF_TMP"
+
+if ! mv -f -- "$PACMAN_CONF_TMP" "$PACMAN_CONF"; then
+    rm -f -- "$PACMAN_CONF_TMP"
+    echo "Error: Could not replace Pacman configuration." >&2
+    exit 1
+fi
+
+echo "Pacman preferences configured!"
+
+# ==========================================
 # Validate shell configuration
 # ==========================================
 
@@ -88,7 +163,7 @@ case "$SELECTED_SHELL" in
 esac
 
 echo "Selected shell: $SELECTED_SHELL"
-echo "Shell configuration validated."
+echo "Shell configuration validated!"
 
 # ==========================================
 # System update
@@ -122,7 +197,7 @@ echo "Setting default shell..."
 
 chsh -s "$SELECTED_SHELL"
 
-echo "Default shell set to $SELECTED_SHELL."
+echo "Default shell set to $SELECTED_SHELL!"
 
 # ==========================================
 # Remote access authentication

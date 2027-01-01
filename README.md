@@ -3,7 +3,7 @@
 A clean and modular setup for building your Termux environment, with `pacman` as the package manager, and your preferred shell, tools, fonts, and configurations.
 Designed to be minimal, reproducible, and easy to customize.
 
-> Status: Experimental
+> Status: Stable, Tested
 
 > [!IMPORTANT]
 > I built this project for my personal use case. I am not accepting pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) for more info.
